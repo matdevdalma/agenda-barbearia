@@ -9,6 +9,14 @@ várias barbearias, cada uma com seus dados isolados.
 Complementa o [site da barbearia](https://github.com/matdevdalma/site-barbearia), que hoje só manda
 o pedido pelo WhatsApp. Como isso vira produto: [docs/PRODUTO.md](docs/PRODUTO.md).
 
+## No ar
+
+- **Painel do dono:** https://matdevdalma.github.io/agenda-barbearia/ (botão "Usar o login de
+  demonstração"). Os dados da demo voltam ao original sempre que o servidor reinicia.
+- **API:** https://agenda-barbearia-api-zi8m.onrender.com/api/b/navalha-dourada/servicos
+- Plano grátis do Render: depois de 15 min parado o servidor dorme, e o primeiro acesso leva
+  ~1 minuto para acordar.
+
 ## Destaques
 
 - **Nunca marca dois clientes no mesmo horário**, nem com cliques simultâneos: a regra está no
