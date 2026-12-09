@@ -2,7 +2,10 @@
   "name": "agenda-barbearia",
   "private": true,
   "description": "Sistema de agendamento para barbearias: API REST (Node + Express + PostgreSQL) e painel administrativo (React + TypeScript).",
-  "workspaces": ["api", "painel"],
+  "workspaces": [
+    "api",
+    "painel"
+  ],
   "scripts": {
     "dev": "concurrently -n api,painel -c blue,magenta \"npm run dev -w api\" \"npm run dev -w painel\"",
     "db:subir": "docker compose up -d",
@@ -14,5 +17,8 @@
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

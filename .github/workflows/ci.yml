@@ -55,6 +55,7 @@ jobs:
       - name: Sobe a API (modo produção) e percorre o caminho principal
         env:
           NODE_ENV: production
+          CRIAR_DEMO: "1"
         run: |
           node api/dist/servidor.js &
           for i in $(seq 1 30); do curl -sf localhost:3333/api/saude && break; sleep 1; done
