@@ -40,7 +40,6 @@ jobs:
     env:
       DATABASE_URL: postgres://agenda:agenda@localhost:5432/agenda
       JWT_SEGREDO: segredo-apenas-do-ci
-      NODE_ENV: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,7 +52,9 @@ jobs:
       - name: Migrar de novo não faz nada (idempotente)
         run: npm run db:migrar
       - run: npm run db:demo -w api
-      - name: Sobe a API e percorre o caminho principal
+      - name: Sobe a API (modo produção) e percorre o caminho principal
+        env:
+          NODE_ENV: production
         run: |
           node api/dist/servidor.js &
           for i in $(seq 1 30); do curl -sf localhost:3333/api/saude && break; sleep 1; done
