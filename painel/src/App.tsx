@@ -1,25 +1,19 @@
-import { useEffect, useState } from 'react';
+import { ProvedorAvisos } from './avisos';
+import { Painel } from './Painel';
+import { ProvedorSessao, useSessao } from './sessao';
+import { Login } from './telas/Login';
 
-type Estado = 'carregando' | 'ok' | 'fora';
+function Conteudo() {
+  const { sessao } = useSessao();
+  return sessao ? <Painel /> : <Login />;
+}
 
-/** Por enquanto o painel só confere se a API responde. As telas vêm na etapa 6 do roteiro. */
 export function App() {
-  const [api, setApi] = useState<Estado>('carregando');
-
-  useEffect(() => {
-    fetch('/api/saude')
-      .then((resposta) => setApi(resposta.ok ? 'ok' : 'fora'))
-      .catch(() => setApi('fora'));
-  }, []);
-
   return (
-    <main>
-      <h1>Painel da barbearia</h1>
-      <p className={`status ${api}`}>
-        {api === 'carregando' && 'Conectando à API…'}
-        {api === 'ok' && 'API conectada'}
-        {api === 'fora' && 'API fora do ar: rode npm run dev na raiz'}
-      </p>
-    </main>
+    <ProvedorAvisos>
+      <ProvedorSessao>
+        <Conteudo />
+      </ProvedorSessao>
+    </ProvedorAvisos>
   );
 }
