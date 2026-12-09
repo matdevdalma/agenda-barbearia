@@ -1,0 +1,45 @@
+name: Painel no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Confere o endereço da API
+        run: |
+          if [ -z "${{ vars.API_URL }}" ]; then
+            echo "::error::Crie a variável API_URL em Settings → Secrets and variables → Actions → Variables (ex.: https://agenda-barbearia-api.onrender.com)"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run build -w painel
+        env:
+          BASE: /agenda-barbearia/
+          VITE_API_URL: ${{ vars.API_URL }}
+          VITE_DEMO: "1"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: painel/dist
+      - id: publicacao
+        uses: actions/deploy-pages@v4

@@ -16,6 +16,8 @@ export interface OpcoesApp {
   confiarProxy?: boolean;
   limiteLogin?: number;
   limiteAgendar?: number;
+  /** Vitrine pública: bloqueia a troca de senha da conta de demonstração. */
+  demoProtegida?: boolean;
 }
 
 /**
@@ -45,7 +47,7 @@ export function criarApp(banco: Banco, op: OpcoesApp) {
   const tokens = criarTokens(op.jwtSegredo);
   app.use('/api', rotasSaude(banco));
   app.use('/api/b/:slug', rotasPublicas(banco, { agora, limiteAgendar: op.limiteAgendar ?? 20 }));
-  app.use('/api/admin', rotasAdmin(banco, tokens, { agora, limiteLogin: op.limiteLogin ?? 10 }));
+  app.use('/api/admin', rotasAdmin(banco, tokens, { agora, limiteLogin: op.limiteLogin ?? 10, demoProtegida: op.demoProtegida ?? false }));
 
   app.use((_req, res) => {
     res.status(404).json({ erro: 'Rota não encontrada' });

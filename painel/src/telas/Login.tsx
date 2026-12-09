@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api, ErroApi } from '../api';
 import { useSessao } from '../sessao';
 
@@ -12,6 +12,14 @@ export function Login() {
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [demorando, setDemorando] = useState(false);
+
+  // A API no plano grátis do Render "dorme" sem uso e leva ~50 s para acordar no primeiro acesso.
+  useEffect(() => {
+    if (!enviando) return setDemorando(false);
+    const t = setTimeout(() => setDemorando(true), 4000);
+    return () => clearTimeout(t);
+  }, [enviando]);
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault(); // sem isso o navegador recarrega a página
@@ -46,6 +54,11 @@ export function Login() {
         </label>
 
         {erro && <p className="erro-campo" role="alert">{erro}</p>}
+        {demorando && (
+          <p className="nota" role="status">
+            O servidor gratuito está acordando. O primeiro acesso pode levar até 1 minuto.
+          </p>
+        )}
 
         <button className="botao botao-principal largo" disabled={enviando || !email || !senha}>
           {enviando ? 'Entrando…' : 'Entrar'}

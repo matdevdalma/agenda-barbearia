@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { criarApp } from './app.js';
 import { bancoPostgres, type Banco } from './banco.js';
-import { cadastrarDemo, DEMO } from './barbearias.js';
+import { cadastrarDemo, DEMO, recriarDemo } from './barbearias.js';
 import { config } from './config.js';
 import { migrar } from './migrar.js';
 
@@ -9,6 +9,10 @@ let banco: Banco;
 if (config.bancoUrl) {
   banco = bancoPostgres(config.bancoUrl);
   await migrar(banco);
+  if (config.criarDemo) {
+    await recriarDemo(banco);
+    console.log(`Vitrine: demo recriada (${DEMO.email})`);
+  }
 } else {
   if (config.producao) throw new Error('Em produção, DATABASE_URL é obrigatória.');
   console.warn('Sem DATABASE_URL: banco EM MEMÓRIA com a barbearia de demonstração (os dados somem ao reiniciar).');
@@ -31,6 +35,7 @@ const app = criarApp(banco, {
   jwtSegredo: segredo,
   corsOrigens: config.corsOrigens,
   confiarProxy: config.confiarProxy,
+  demoProtegida: config.criarDemo,
 });
 
 const servidor = app.listen(config.porta, () => {

@@ -1,0 +1,26 @@
+# "Blueprint" do Render: descreve a API para o Render criar e configurar sozinho.
+# No painel do Render: New → Blueprint → escolher este repositório.
+services:
+  - type: web
+    name: agenda-barbearia-api
+    runtime: node
+    plan: free            # dorme após 15 min sem uso; para clientes pagantes, use o plano Starter
+    region: virginia      # perto do banco no Neon (AWS us-east-1)
+    buildCommand: npm ci --include=dev && npm run build -w api
+    startCommand: node api/dist/servidor.js
+    healthCheckPath: /api/saude
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL     # cole a connection string do Neon quando o Render pedir
+        sync: false
+      - key: JWT_SEGREDO      # o Render gera um valor aleatório e longo
+        generateValue: true
+      - key: CORS_ORIGENS     # quem pode chamar a API pelo navegador: o painel no GitHub Pages
+        value: https://matdevdalma.github.io
+      - key: CONFIAR_PROXY
+        value: "1"
+      - key: CRIAR_DEMO       # vitrine pública: recria a demo a cada início e protege a senha dela
+        value: "1"

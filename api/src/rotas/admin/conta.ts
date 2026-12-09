@@ -5,6 +5,7 @@ import type { Banco } from '../../banco.js';
 import { ErroHttp } from '../../erros.js';
 import { conferirSenha, gerarHash } from '../../seguranca/senha.js';
 import type { Tokens } from '../../seguranca/token.js';
+import { DEMO } from '../../barbearias.js';
 
 /** POST /login fica ABERTO (é por ele que se consegue o token). */
 export function rotaLogin(banco: Banco, tokens: Tokens, limiteLogin: number) {
@@ -53,7 +54,7 @@ export function rotaLogin(banco: Banco, tokens: Tokens, limiteLogin: number) {
 }
 
 /** Rotas da própria conta (já protegidas pelo token). */
-export function rotasConta(banco: Banco) {
+export function rotasConta(banco: Banco, demoProtegida = false) {
   const rotas = Router();
 
   rotas.get('/eu', async (_req, res) => {
@@ -75,10 +76,14 @@ export function rotasConta(banco: Banco) {
   rotas.put('/senha', async (req, res) => {
     const { senhaAtual, novaSenha } = corpoSenha.parse(req.body);
     const id = res.locals.sessao.adminId;
-    const { rows } = await banco.query<{ senha_hash: string }>(
-      'SELECT senha_hash FROM administradores WHERE id = $1',
+    const { rows } = await banco.query<{ senha_hash: string; email: string }>(
+      'SELECT senha_hash, email FROM administradores WHERE id = $1',
       [id],
     );
+    // Na vitrine pública todos usam o mesmo login: trocar a senha trancaria os outros visitantes.
+    if (demoProtegida && rows[0]?.email === DEMO.email) {
+      throw new ErroHttp(403, 'Na demonstração a senha não pode ser trocada.');
+    }
     if (!rows[0] || !(await conferirSenha(senhaAtual, rows[0].senha_hash))) {
       throw new ErroHttp(400, 'Senha atual incorreta');
     }
