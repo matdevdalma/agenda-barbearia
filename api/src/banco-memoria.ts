@@ -1,18 +1,24 @@
-import { PGlite } from '@electric-sql/pglite';
+import { PGlite, type Transaction } from '@electric-sql/pglite';
+import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
 import type { Banco } from './banco.js';
 
-/** PostgreSQL rodando dentro do Node (PGlite): sem Docker, ideal para testes. */
+/** PostgreSQL rodando dentro do Node (PGlite): sem Docker, ideal para testes e demonstração. */
 export async function bancoMemoria(): Promise<Banco> {
-  const db = new PGlite();
+  const db = new PGlite({ extensions: { btree_gist } });
   await db.waitReady;
-  return {
+
+  const embrulhar = (alvo: PGlite | Transaction): Banco => ({
     async query<T>(sql: string, valores?: unknown[]) {
-      const resultado = await db.query(sql, valores);
+      const resultado = await alvo.query(sql, valores);
       return { rows: resultado.rows as T[] };
     },
     async exec(sql) {
-      await db.exec(sql);
+      await alvo.exec(sql);
     },
+    transacao: (fn) =>
+      alvo === db ? db.transaction((tx) => fn(embrulhar(tx))) : fn(embrulhar(alvo)),
     fechar: () => db.close(),
-  };
+  });
+
+  return embrulhar(db);
 }
