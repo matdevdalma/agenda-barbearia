@@ -59,3 +59,22 @@ jobs:
           node api/dist/servidor.js &
           for i in $(seq 1 30); do curl -sf localhost:3333/api/saude && break; sleep 1; done
           node api/scripts/fumaca.mjs
+
+  painel-navegador:
+    # Abre o painel num navegador de verdade e faz o fluxo do dono: login, marcar, dar baixa,
+    # resumo, cadastros, horários, ajustes e o layout de celular.
+    name: Painel no navegador
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Sobe API (banco em memória) e painel, e percorre o fluxo
+        run: |
+          npm run dev > dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:5173/api/saude && break; sleep 1; done
+          node painel/e2e/fluxo.mjs || (cat dev.log; exit 1)
