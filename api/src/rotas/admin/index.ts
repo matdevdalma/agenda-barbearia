@@ -11,6 +11,7 @@ import { rotasServicos } from './servicos.js';
 export interface OpcoesAdmin {
   agora: () => Date;
   limiteLogin: number;
+  demoProtegida: boolean;
 }
 
 /**
@@ -22,7 +23,7 @@ export function rotasAdmin(banco: Banco, tokens: Tokens, op: OpcoesAdmin) {
   rotas.use(rotaLogin(banco, tokens, op.limiteLogin));
 
   rotas.use(autenticar(tokens));
-  rotas.use(rotasConta(banco));
+  rotas.use(rotasConta(banco, op.demoProtegida));
   rotas.use(rotasBarbearia(banco));
   rotas.use('/servicos', rotasServicos(banco));
   rotas.use('/barbeiros', rotasBarbeiros(banco));

@@ -176,3 +176,36 @@ describe('trocar senha', () => {
     await expect(amb.login(DEMO.email, 'outra-senha-1')).resolves.toBeTruthy();
   });
 });
+
+describe('vitrine pública (demo protegida)', () => {
+  it('a senha da conta demo não pode ser trocada', async () => {
+    const { DEMO: demo } = await import('../src/barbearias.js');
+    const vitrine = await criarAmbiente({ demoProtegida: true });
+    const t = await vitrine.login();
+    const r = await request(vitrine.app)
+      .put('/api/admin/senha')
+      .set('Authorization', `Bearer ${t}`)
+      .send({ senhaAtual: demo.senha, novaSenha: 'tentei-trocar' });
+    expect(r.status).toBe(403);
+    await expect(vitrine.login()).resolves.toBeTruthy();
+    await vitrine.banco.fechar();
+  });
+
+  it('recriarDemo apaga o que os visitantes mudaram e volta ao original', async () => {
+    const { recriarDemo } = await import('../src/barbearias.js');
+    const vitrine = await criarAmbiente();
+    const t = await vitrine.login();
+    const auth = { Authorization: `Bearer ${t}` };
+    await request(vitrine.app).post('/api/admin/servicos').set(auth).send({ nome: 'Bagunça', precoCentavos: 1, duracaoMin: 5 });
+    await request(vitrine.app).post(`${BASE}/agendamentos`).send({
+      servicoId: await vitrine.idServico('Corte'), inicio: sexta('09:00'), clienteNome: 'Visitante', clienteTelefone: '11999999999',
+    });
+    await recriarDemo(vitrine.banco);
+    const servicos = await request(vitrine.app).get(`${BASE}/servicos`);
+    expect(servicos.body.map((s: { nome: string }) => s.nome)).not.toContain('Bagunça');
+    expect(servicos.body).toHaveLength(6);
+    const { rows } = await vitrine.banco.query('SELECT 1 FROM agendamentos');
+    expect(rows).toHaveLength(0);
+    await vitrine.banco.fechar();
+  });
+});

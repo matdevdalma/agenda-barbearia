@@ -60,6 +60,15 @@ export async function cadastrarBarbearia(banco: Banco, n: NovaBarbearia): Promis
 /** Login da demonstração. Só existe no banco em memória / de desenvolvimento. */
 export const DEMO = { slug: 'navalha-dourada', email: 'dono@navalhadourada.demo', senha: 'demo12345' };
 
+/**
+ * Apaga a demo (o ON DELETE CASCADE leva junto serviços, barbeiros, agendamentos...) e cria de novo.
+ * Usado na vitrine pública: o que os visitantes bagunçaram some quando o servidor reinicia.
+ */
+export async function recriarDemo(banco: Banco): Promise<void> {
+  await banco.query('DELETE FROM barbearias WHERE slug = $1', [DEMO.slug]);
+  await cadastrarDemo(banco);
+}
+
 /** A barbearia fictícia do site-barbearia (mesmos dados do config.js), para testar e demonstrar. */
 export async function cadastrarDemo(banco: Banco): Promise<void> {
   const { rows } = await banco.query('SELECT 1 FROM barbearias WHERE slug = $1', [DEMO.slug]);

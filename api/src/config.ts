@@ -15,4 +15,9 @@ export const config = {
   corsOrigens: process.env.CORS_ORIGENS ?? '*',
   /** 1 = a API está atrás de um proxy (Render, Nginx): o IP real do cliente vem do cabeçalho. */
   confiarProxy: process.env.CONFIAR_PROXY === '1',
+  /**
+   * 1 = vitrine pública: a cada início a barbearia de demonstração é recriada do zero
+   * e a senha dela não pode ser trocada (qualquer visitante entra com o mesmo login).
+   */
+  criarDemo: process.env.CRIAR_DEMO === '1',
 };
