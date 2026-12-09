@@ -10,14 +10,22 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:migrar": "tsx src/cli-migrar.ts"
+    "db:migrar": "tsx src/cli-migrar.ts",
+    "db:demo": "tsx src/cli-demo.ts",
+    "barbearia:nova": "tsx src/cli-nova-barbearia.ts"
   },
   "dependencies": {
+    "cors": "^2.8.6",
     "express": "^5.3.0",
-    "pg": "^8.23.1"
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^9.0.0",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",

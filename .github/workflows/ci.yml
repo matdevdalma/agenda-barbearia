@@ -7,6 +7,7 @@ on:
 
 jobs:
   verificar:
+    name: Tipos, testes e build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,3 +19,43 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  postgres-real:
+    # Os testes usam PostgreSQL em memória (PGlite). Este job confere tudo num PostgreSQL de verdade,
+    # igual ao de produção, com conexões paralelas de verdade.
+    name: Fumaça no PostgreSQL real
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: agenda
+          POSTGRES_PASSWORD: agenda
+          POSTGRES_DB: agenda
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U agenda -d agenda"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://agenda:agenda@localhost:5432/agenda
+      JWT_SEGREDO: segredo-apenas-do-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w api
+      - run: npm run db:migrar
+      - name: Migrar de novo não faz nada (idempotente)
+        run: npm run db:migrar
+      - run: npm run db:demo -w api
+      - name: Sobe a API (modo produção) e percorre o caminho principal
+        env:
+          NODE_ENV: production
+        run: |
+          node api/dist/servidor.js &
+          for i in $(seq 1 30); do curl -sf localhost:3333/api/saude && break; sleep 1; done
+          node api/scripts/fumaca.mjs
