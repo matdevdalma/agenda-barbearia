@@ -60,18 +60,34 @@ vagas") em `api/test/`, numa branch, com PR.
 
 ---
 
-## Parte 2 — Painel (React + TypeScript): você constrói, com guia
+## Parte 2 — Painel (React + TypeScript): pronto, estudar
 
-Cada item é uma branch + PR. Use `docs/API.md` como referência das rotas.
+Também foi escrito com IA. Siga o mesmo método: leia, rode, responda em voz alta.
 
-- [ ] **Login**: formulário, chama `POST /api/admin/login`, guarda o token, trata 401 e 429.
-- [ ] **Agenda do dia**: escolher o dia, listar agendamentos, botões concluído / faltou / cancelar.
-- [ ] **Serviços**: listar, criar, editar e desativar (preço digitado em reais → centavos).
-- [ ] **Barbeiros e horários**: cadastro de barbeiros e a semana de funcionamento.
-- [ ] **Resumo do mês**: atendimentos, faltas e faturamento por barbeiro.
+### [x] Estrutura — `painel/src/App.tsx`, `Painel.tsx`, `sessao.tsx`
+- O que é um componente? E props?
+- O que é Context e por que a sessão usa um, em vez de passar o token de tela em tela?
+- Como a navegação funciona sem biblioteca de rotas (`#/servicos` + evento `hashchange`)?
+- Onde o token fica guardado, qual o risco (XSS) e qual seria a alternativa (cookie httpOnly)?
+- Por que existia um bug de "F5 desloga" com o StrictMode? (veja o comentário em `sessao.tsx`)
 
-**Entrevista:** o que é estado no React? Para que serve o `useEffect`? Onde guardar o token e
-quais os riscos? Como o painel fala com a API sem CORS no desenvolvimento (proxy do Vite)?
+### [x] Buscar dados — `usar-carregar.ts`, `api.ts`
+- O que `useEffect` faz e quando roda de novo (lista de dependências)?
+- Para que serve a variável `vivo`? Que bug ela evita ao trocar de dia rápido?
+- Como o painel trata 401 (sessão expirada), 409 (horário ocupado) e falta de internet?
+
+### [x] Formulários — `telas/NovoAgendamento.tsx`, `telas/Servicos.tsx`
+- O que é um formulário controlado (`value` + `onChange`)?
+- Por que `evento.preventDefault()` no envio?
+- O dono digita "35,50": como vira 3550 centavos? (`formato.ts`)
+- O que acontece se outro cliente pegar o horário pelo site enquanto o dono preenche?
+
+### [x] Testes no navegador — `painel/e2e/fluxo.mjs`
+- Qual a diferença entre teste unitário, de integração e de ponta a ponta (E2E)?
+- Por que o teste busca por papéis e rótulos (`getByRole`, `getByLabel`) em vez de classes CSS?
+
+**Exercício prático:** numa branch, mude algo pequeno sozinho (ex.: mostrar a duração do serviço
+no card da agenda) e abra o PR. Depois, escreva o passo correspondente em `fluxo.mjs`.
 
 ---
 

@@ -17,7 +17,10 @@ o pedido pelo WhatsApp. Como isso vira produto: [docs/PRODUTO.md](docs/PRODUTO.m
   antecedência, dias à frente e **fuso horário** de cada barbearia.
 - Isolamento entre clientes (multi-tenant): o id da barbearia vem do token, nunca da URL.
 - Segurança: senha com scrypt, JWT, limite de tentativas, validação com Zod, SQL parametrizado.
-- 54 testes automatizados + teste de fumaça num PostgreSQL real no CI.
+- Painel do dono em React + TypeScript, feito para o celular: agenda do dia, marcar cliente, dar
+  baixa (atendido / faltou), serviços, equipe, horários, ajustes e resumo do mês por barbeiro.
+- 54 testes da API, fumaça num PostgreSQL real e o painel testado num navegador de verdade (PC e
+  celular) a cada mudança, no CI.
 
 ## Tecnologias
 
@@ -53,7 +56,9 @@ npm run dev
 
 ```bash
 npm test                      # 54 testes da API
-node api/scripts/fumaca.mjs   # com a API rodando: caminho principal + corrida de 5 clientes
+# com `npm run dev` rodando:
+node api/scripts/fumaca.mjs   # caminho principal da API + corrida de 5 clientes
+node painel/e2e/fluxo.mjs     # painel num navegador (precisa de: npx playwright install chromium)
 ```
 
 ## Documentação
@@ -75,6 +80,12 @@ api/
     seguranca/      senha (scrypt), token (JWT), middleware de login
   test/             testes por área (público, agendamento, admin, segurança)
   scripts/          teste de fumaça
-painel/             React + TypeScript
+painel/
+  src/
+    api.ts          todas as chamadas à API (token, erros)
+    sessao.tsx      login guardado e compartilhado (Context)
+    Painel.tsx      menu e navegação por #rota
+    telas/          Agenda, NovoAgendamento, ResumoMes, Servicos, Equipe, Horarios, Ajustes, Login
+  e2e/              teste no navegador (Playwright)
 docs/
 ```
