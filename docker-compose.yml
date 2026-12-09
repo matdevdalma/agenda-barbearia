@@ -1,0 +1,20 @@
+# PostgreSQL de verdade para desenvolvimento (precisa do Docker Desktop aberto).
+# Sem Docker, a API usa um PostgreSQL em memória (PGlite): veja api/src/servidor.ts.
+services:
+  banco:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: agenda
+      POSTGRES_PASSWORD: agenda
+      POSTGRES_DB: agenda
+    ports:
+      - "5432:5432"
+    volumes:
+      - dados-banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agenda -d agenda"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  dados-banco:
